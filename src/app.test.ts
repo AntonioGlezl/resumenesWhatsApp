@@ -37,6 +37,11 @@ describe("createApp", () => {
     const { deps } = makeDeps({ apiToken: "" });
     expect(() => createApp(deps)).toThrow("API token is required");
   });
+
+  it("refuses to build with a whitespace-only API token", () => {
+    const { deps } = makeDeps({ apiToken: "   " });
+    expect(() => createApp(deps)).toThrow("API token is required");
+  });
 });
 
 describe("GET /health", () => {
@@ -93,6 +98,101 @@ describe("POST /summarize", () => {
     expect(await res.json()).toEqual({ error: "Unauthorized" });
     expect(transcribe).not.toHaveBeenCalled();
     expect(summarize).not.toHaveBeenCalled();
+  });
+
+  it("accepts a lowercase bearer scheme", async () => {
+    const { deps } = makeDeps();
+    const res = await createApp(deps).request("/summarize", {
+      method: "POST",
+      body: audioForm(),
+      headers: { Authorization: `bearer ${TOKEN}` },
+    });
+    expect(res.status).toBe(200);
+  });
+
+  it.each([`${TOKEN}x`, TOKEN.slice(0, -1), `${TOKEN} extra`, TOKEN.toUpperCase()])(
+    "rejects near-miss token %s with 401",
+    async (token) => {
+      const { deps, transcribe } = makeDeps();
+      const res = await post(createApp(deps), audioForm(), token);
+      expect(res.status).toBe(401);
+      expect(transcribe).not.toHaveBeenCalled();
+    },
+  );
+
+  it("checks auth before the body size limit", async () => {
+    const { deps, transcribe } = makeDeps();
+    const res = await post(createApp(deps), audioForm("voice.m4a", 500_000), "wrong");
+    expect(res.status).toBe(401);
+    expect(transcribe).not.toHaveBeenCalled();
+  });
+
+  it("rejects a streamed body without Content-Length over the limit with 413", async () => {
+    const { deps, transcribe } = makeDeps();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(200_000));
+        controller.close();
+      },
+    });
+    const res = await createApp(deps).request("/summarize", {
+      method: "POST",
+      body: stream,
+      duplex: "half",
+      headers: {
+        Authorization: `Bearer ${TOKEN}`,
+        "Content-Type": "multipart/form-data; boundary=x",
+      },
+    } as RequestInit);
+    expect(res.status).toBe(413);
+    expect(transcribe).not.toHaveBeenCalled();
+  });
+
+  it("rejects a JSON body with 400", async () => {
+    const { deps, transcribe } = makeDeps();
+    const res = await createApp(deps).request("/summarize", {
+      method: "POST",
+      body: JSON.stringify({ audio: "x" }),
+      headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'Missing "audio" file field' });
+    expect(transcribe).not.toHaveBeenCalled();
+  });
+
+  it("rejects a malformed multipart body with 400", async () => {
+    const { deps, transcribe } = makeDeps();
+    const res = await createApp(deps).request("/summarize", {
+      method: "POST",
+      body: "not really multipart",
+      headers: {
+        Authorization: `Bearer ${TOKEN}`,
+        "Content-Type": "multipart/form-data; boundary=x",
+      },
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Expected a multipart/form-data body" });
+    expect(transcribe).not.toHaveBeenCalled();
+  });
+
+  it("rejects audio sent as a text field with 400", async () => {
+    const { deps } = makeDeps();
+    const form = new FormData();
+    form.append("audio", "hello");
+    const res = await post(createApp(deps), form);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'Missing "audio" file field' });
+  });
+
+  it.each([
+    ["voice.", "audio/mp4"],
+    ["voice.exe", "audio/mp4"],
+    ["audio", "application/octet-stream"],
+  ])("rejects %s sent as %s with 415", async (name, type) => {
+    const { deps, transcribe } = makeDeps();
+    const res = await post(createApp(deps), audioForm(name, 100, type));
+    expect(res.status).toBe(415);
+    expect(transcribe).not.toHaveBeenCalled();
   });
 
   it("rejects a request without the audio field with 400", async () => {
@@ -187,6 +287,29 @@ describe("POST /summarize", () => {
 
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: "Summarization failed" });
+    errorSpy.mockRestore();
+  });
+
+  it("returns 502 when the summary is empty", async () => {
+    const { deps } = makeDeps({ summarize: vi.fn<Summarizer>(async () => "  ") });
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await post(createApp(deps), audioForm());
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "Summarization failed" });
+    errorSpy.mockRestore();
+  });
+
+  it("returns 502 when the transcriber returns no text", async () => {
+    const { deps, summarize } = makeDeps({
+      transcribe: vi.fn(async () => ({}) as unknown as { text: string }),
+    });
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await post(createApp(deps), audioForm());
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "Transcription failed" });
+    expect(summarize).not.toHaveBeenCalled();
     errorSpy.mockRestore();
   });
 });

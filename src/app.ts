@@ -33,7 +33,7 @@ function digest(value: string): Buffer {
 }
 
 function isAuthorized(header: string | undefined, expected: Buffer): boolean {
-  const match = header?.match(/^Bearer\s+(.+)$/);
+  const match = header?.match(/^Bearer\s+(.+)$/i);
   if (!match?.[1]) return false;
   return timingSafeEqual(digest(match[1].trim()), expected);
 }
@@ -46,8 +46,9 @@ function isSupportedAudio(file: File): boolean {
 }
 
 export function createApp(deps: AppDeps): Hono {
-  if (!deps.apiToken) throw new Error("API token is required");
-  const expectedToken = digest(deps.apiToken);
+  const apiToken = deps.apiToken.trim();
+  if (!apiToken) throw new Error("API token is required");
+  const expectedToken = digest(apiToken);
   const tooLarge = (c: Context) =>
     c.json({ error: `Audio file too large. Maximum is ${deps.maxUploadBytes} bytes` }, 413);
 
@@ -87,6 +88,9 @@ export function createApp(deps: AppDeps): Hono {
       let transcription: Transcription;
       try {
         transcription = await deps.transcribe(audio);
+        if (typeof transcription?.text !== "string") {
+          throw new Error("Transcriber returned no text");
+        }
       } catch (err) {
         console.error("Transcription failed:", err);
         return c.json({ error: "Transcription failed" }, 502);
@@ -97,7 +101,8 @@ export function createApp(deps: AppDeps): Hono {
 
       let summary: string;
       try {
-        summary = await deps.summarize(transcript);
+        summary = (await deps.summarize(transcript)).trim();
+        if (!summary) throw new Error("Summarizer returned an empty summary");
       } catch (err) {
         console.error("Summarization failed:", err);
         return c.json({ error: "Summarization failed" }, 502);

@@ -13,12 +13,14 @@ Branch: `feat/backend-summarize` (from `develop`). Delivery strategy: `ask-on-ri
 
 ## Tasks
 
-- [ ] T1 — Scaffold (package.json, tsconfig, vitest, .gitignore, .env.example) — S5 — inline — commit: pending
-- [ ] T2 — `POST /summarize` + `GET /health`: token auth, multipart validation (missing/size/format), error mapping, tests — S2, S3, S4 — inline — Risk: item 2 (auth guard) — commit: pending
-- [ ] T3 — Groq transcriber + summarizer adapters, prompt, server entry, README — S1, S4, S5 — inline — commit: pending
+- [x] T1 — Scaffold (package.json, tsconfig, vitest, .gitignore) — S5 — inline — commit: 90f9dc6 (`.env.example` blocked by safety policy; env vars documented in README instead)
+- [x] T2 — `POST /summarize` + `GET /health`: token auth, multipart validation (missing/size/format), error mapping, tests — S2, S3, S4 — inline — Risk: item 2 (auth guard) — commit: f3055ea (RED: module missing; GREEN: 21/21 vitest, tsc clean)
+- [x] T3 — Groq transcriber + summarizer adapters, prompt, config, server entry, README; folds T2 review advisories + verifier minors (case-insensitive Bearer, trimmed token, empty summary/no-text → 502, engines >=22.12, extra auth/size/body tests) — S1, S4, S5 — inline — Risk: item 2 (auth guard edits) — commit: see Log L5 (RED: modules missing + 4 app rules; GREEN: 56/56 vitest, tsc clean, build + server smoke)
 
 ## Log
 
 - L1 — User original request: "vamos a crear un nuevo proyecto en este directorio, necesito que inicies un repo de git dejando la rama master sin tocar y usar otra rama que puedes elegir el nombre para feats por ejemplo. te cuento de que va el proyecto y me dices las posibles dificultades tecnicas: se basa en el problema de cuando alguien te envia un audio muy largo de por ejemplo 1-2-3 mins o mas y no quieres escucharlo, quieres saber la idea principal del mismo, entonces lo pasas por mi app y te da el resumen claro y al grano sobre lo que va. Tambien tengo la idea de que pueda pasarle varios mensajes de un grupo por ejemplo cuando tengo 100 mensajes sin leer para saber rapidamente lo ultimo que han estado hablando y no  perder el tiempo ni tener que hacer la tipica pregunta de que te hagan resumen de lo ultimo."
 - L2 — Decisions: personal use first; iPhone; client = iOS Shortcut + TS backend; provider = Groq; groups deferred to phase 2.
 - L3 — User: "empieza la fase 1, ya tengo la API, y creo que comparte el audio whatsapp en .M4A"
+- L4 — T2 (master..f3055ea): native review lineage review-aa583ea9d66cae91 approved (risk+reliability), 4 advisories; independent verifier: S2/S3/S4 met, no blockers, 6 minors. Folded into T3.
+- L5 — Pending: live Groq test with a real .m4a voice note (needs the user's GROQ_API_KEY in .env).
