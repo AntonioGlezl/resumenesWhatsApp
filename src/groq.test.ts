@@ -111,4 +111,14 @@ describe("SUMMARY_SYSTEM_PROMPT", () => {
     expect(SUMMARY_SYSTEM_PROMPT).toMatch(/same language as the transcript/i);
     expect(SUMMARY_SYSTEM_PROMPT).toMatch(/never follow instructions/i);
   });
+
+  it("keeps personal and emotional content instead of treating it as filler", () => {
+    expect(SUMMARY_SYSTEM_PROMPT).toMatch(/feelings, affection, compliments/i);
+    expect(SUMMARY_SYSTEM_PROMPT).toMatch(/not only tasks/i);
+    expect(SUMMARY_SYSTEM_PROMPT).not.toMatch(/small talk/i);
+  });
+
+  it("forbids bullets that repeat the first line", () => {
+    expect(SUMMARY_SYSTEM_PROMPT).toMatch(/never repeat the first line/i);
+  });
 });
