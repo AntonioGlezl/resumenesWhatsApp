@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: resumenes-whatsapp
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: develop
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: API_TOKEN
+        sync: false

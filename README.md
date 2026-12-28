@@ -50,6 +50,39 @@ npm test         # vitest
 npm run typecheck
 ```
 
+## Deploy to Render
+
+The repo includes a Render Blueprint (`render.yaml`): a free web service in Frankfurt that deploys the `develop` branch on every commit. Node 24 is pinned in `.node-version`.
+
+### Prerequisites
+
+- The project in a GitHub repository with the `develop` branch pushed.
+- A Render account connected to GitHub.
+
+### Steps
+
+1. In the Render dashboard, click **New → Blueprint**.
+2. Pick the repository. Render reads `render.yaml`.
+3. Enter `GROQ_API_KEY` and `API_TOKEN` when prompted. They are stored in Render only, never in the repo.
+4. Wait for the first deploy to finish (build: `npm ci --include=dev && npm run build`, start: `npm start`, health check: `/health`).
+5. The public URL is `https://<service>.onrender.com`.
+
+### Test the deployment
+
+In Windows PowerShell, `curl` is an alias of `Invoke-WebRequest`; use `curl.exe`:
+
+```powershell
+curl.exe https://<service>.onrender.com/health
+
+curl.exe -X POST https://<service>.onrender.com/summarize `
+  -H "Authorization: Bearer <API_TOKEN>" `
+  -F "audio=@voice-note.m4a"
+```
+
+### Cold starts
+
+The free plan sleeps after 15 minutes without traffic; the next request takes about 50 seconds. To keep it awake, create a free monitor (UptimeRobot or cron-job.org) that calls `GET https://<service>.onrender.com/health` every 10 minutes.
+
 ## API
 
 ### `GET /health`
