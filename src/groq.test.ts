@@ -36,6 +36,8 @@ describe("normalizeAudioFile", () => {
     ["audio/ogg", "audio.ogg"],
     ["audio/wav", "audio.wav"],
     ["audio/unknown", "audio.m4a"],
+    ["audio/ogg; codecs=opus", "audio.ogg"],
+    ["Audio/MPEG", "audio.mp3"],
   ])("adds an extension from MIME %s", (type, expected) => {
     expect(normalizeAudioFile(new File(["x"], "audio", { type })).name).toBe(expected);
   });

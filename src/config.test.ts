@@ -44,4 +44,10 @@ describe("loadConfig", () => {
   ])("rejects invalid %s=%s", (name, value) => {
     expect(() => loadConfig({ ...base, [name]: value })).toThrow(`${name} must be a positive number`);
   });
+
+  it.each(["3000.5", "70000"])("rejects out-of-range PORT=%s", (value) => {
+    expect(() => loadConfig({ ...base, PORT: value })).toThrow(
+      "PORT must be an integer between 1 and 65535",
+    );
+  });
 });

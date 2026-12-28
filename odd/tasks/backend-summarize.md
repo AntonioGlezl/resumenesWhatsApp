@@ -15,7 +15,7 @@ Branch: `feat/backend-summarize` (from `develop`). Delivery strategy: `ask-on-ri
 
 - [x] T1 — Scaffold (package.json, tsconfig, vitest, .gitignore) — S5 — inline — commit: 90f9dc6 (`.env.example` blocked by safety policy; env vars documented in README instead)
 - [x] T2 — `POST /summarize` + `GET /health`: token auth, multipart validation (missing/size/format), error mapping, tests — S2, S3, S4 — inline — Risk: item 2 (auth guard) — commit: f3055ea (RED: module missing; GREEN: 21/21 vitest, tsc clean)
-- [x] T3 — Groq transcriber + summarizer adapters, prompt, config, server entry, README; folds T2 review advisories + verifier minors (case-insensitive Bearer, trimmed token, empty summary/no-text → 502, engines >=22.12, extra auth/size/body tests) — S1, S4, S5 — inline — Risk: item 2 (auth guard edits) — commit: see Log L5 (RED: modules missing + 4 app rules; GREEN: 56/56 vitest, tsc clean, build + server smoke)
+- [x] T3 — Groq transcriber + summarizer adapters, prompt, config, server entry, README; folds T2 review advisories + verifier minors (case-insensitive Bearer, trimmed token, empty summary/no-text → 502, engines >=22.12, extra auth/size/body tests) — S1, S4, S5 — inline — Risk: item 2 (auth guard edits) — commit: f74b69e + advisory fix (see L6) (RED: modules missing + 4 app rules; GREEN: 56/56 vitest, tsc clean, build + server smoke)
 
 ## Log
 
@@ -23,4 +23,5 @@ Branch: `feat/backend-summarize` (from `develop`). Delivery strategy: `ask-on-ri
 - L2 — Decisions: personal use first; iPhone; client = iOS Shortcut + TS backend; provider = Groq; groups deferred to phase 2.
 - L3 — User: "empieza la fase 1, ya tengo la API, y creo que comparte el audio whatsapp en .M4A"
 - L4 — T2 (master..f3055ea): native review lineage review-aa583ea9d66cae91 approved (risk+reliability), 4 advisories; independent verifier: S2/S3/S4 met, no blockers, 6 minors. Folded into T3.
+- L6 — T3 (f3055ea..f74b69e): native review lineage review-231e35ef11c69949 approved (risk+resilience+reliability), 2 advisories (MIME params, PORT range) fixed test-first in the follow-up commit (60/60). Slice boundary: branch is ~890 authored lines over 3+1 commits (> ~400); delivery shape `ask-on-risk` decided when publishing.
 - L5 — Pending: live Groq test with a real .m4a voice note (needs the user's GROQ_API_KEY in .env).

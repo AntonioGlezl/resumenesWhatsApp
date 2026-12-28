@@ -38,7 +38,8 @@ export function normalizeAudioFile(file: File): File {
   const dot = file.name.lastIndexOf(".");
   let name: string;
   if (dot === -1) {
-    name = `${file.name}.${MIME_EXTENSIONS[file.type] ?? "m4a"}`;
+    const mime = file.type.split(";")[0]!.trim().toLowerCase();
+    name = `${file.name}.${MIME_EXTENSIONS[mime] ?? "m4a"}`;
   } else if (file.name.slice(dot + 1).toLowerCase() === "opus") {
     name = `${file.name.slice(0, dot)}.ogg`;
   } else {
