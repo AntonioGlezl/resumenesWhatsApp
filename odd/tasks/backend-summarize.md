@@ -1,0 +1,24 @@
+# Feature: backend-summarize (phase 1)
+
+Node + TypeScript backend that receives a WhatsApp voice note, transcribes it with Groq Whisper and returns a short, to-the-point summary.
+Branch: `feat/backend-summarize` (from `develop`). Delivery strategy: `ask-on-risk`. Forecast: ~450 authored changed lines.
+
+## Specs
+
+- S1 — Summary quality: "te da el resumen claro y al grano sobre lo que va"; "quieres saber la idea principal del mismo".
+- S2 — Input format: "creo que comparte el audio whatsapp en .M4A". `.m4a` must be accepted (other Groq-supported audio formats too).
+- S3 — Audio length: "un audio muy largo de por ejemplo 1-2-3 mins o mas".
+- S4 — Approved phase 1 scope (user: "empieza la fase 1"): "endpoint `POST /summarize` que recibe el audio, lo transcribe con Whisper `large-v3-turbo` y lo resume con un LLM de Groq usando un prompt \"claro y al grano\". Incluye validación de tamaño y formato, tests y un token secreto en una cabecera para que nadie más gaste tu cuota de Groq."
+- S5 — Provider and stack: Groq ("Groq (recomendado)"); TypeScript ("mi preferencia es lo que mas rapido vaya, quiza ts?").
+
+## Tasks
+
+- [ ] T1 — Scaffold (package.json, tsconfig, vitest, .gitignore, .env.example) — S5 — inline — commit: pending
+- [ ] T2 — `POST /summarize` + `GET /health`: token auth, multipart validation (missing/size/format), error mapping, tests — S2, S3, S4 — inline — Risk: item 2 (auth guard) — commit: pending
+- [ ] T3 — Groq transcriber + summarizer adapters, prompt, server entry, README — S1, S4, S5 — inline — commit: pending
+
+## Log
+
+- L1 — User original request: "vamos a crear un nuevo proyecto en este directorio, necesito que inicies un repo de git dejando la rama master sin tocar y usar otra rama que puedes elegir el nombre para feats por ejemplo. te cuento de que va el proyecto y me dices las posibles dificultades tecnicas: se basa en el problema de cuando alguien te envia un audio muy largo de por ejemplo 1-2-3 mins o mas y no quieres escucharlo, quieres saber la idea principal del mismo, entonces lo pasas por mi app y te da el resumen claro y al grano sobre lo que va. Tambien tengo la idea de que pueda pasarle varios mensajes de un grupo por ejemplo cuando tengo 100 mensajes sin leer para saber rapidamente lo ultimo que han estado hablando y no  perder el tiempo ni tener que hacer la tipica pregunta de que te hagan resumen de lo ultimo."
+- L2 — Decisions: personal use first; iPhone; client = iOS Shortcut + TS backend; provider = Groq; groups deferred to phase 2.
+- L3 — User: "empieza la fase 1, ya tengo la API, y creo que comparte el audio whatsapp en .M4A"
