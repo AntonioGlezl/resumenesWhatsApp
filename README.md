@@ -123,6 +123,10 @@ The summary is written in the language of the audio.
 | `422` | `No speech detected in the audio` | Silent or empty audio. |
 | `502` | `Transcription failed` / `Summarization failed` | Groq error or empty model output. |
 
+## iOS client
+
+The iPhone client is an iOS Shortcut that appears in the WhatsApp share sheet: see [docs/ios-shortcut.md](docs/ios-shortcut.md).
+
 ## Privacy
 
 Audio is processed in memory and never stored. Transcripts are not logged. Audio and text are sent to Groq for processing.
