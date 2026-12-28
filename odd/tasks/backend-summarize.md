@@ -24,4 +24,5 @@ Branch: `feat/backend-summarize` (from `develop`). Delivery strategy: `ask-on-ri
 - L3 — User: "empieza la fase 1, ya tengo la API, y creo que comparte el audio whatsapp en .M4A"
 - L4 — T2 (master..f3055ea): native review lineage review-aa583ea9d66cae91 approved (risk+reliability), 4 advisories; independent verifier: S2/S3/S4 met, no blockers, 6 minors. Folded into T3.
 - L6 — T3 (f3055ea..f74b69e): native review lineage review-231e35ef11c69949 approved (risk+resilience+reliability), 2 advisories (MIME params, PORT range) fixed test-first in the follow-up commit (60/60). Slice boundary: branch is ~890 authored lines over 3+1 commits (> ~400); delivery shape `ask-on-risk` decided when publishing.
-- L5 — Pending: live Groq test with a real .m4a voice note (needs the user's GROQ_API_KEY in .env).
+- L7 — Live test: transcription OK, summary 502 `model_not_found` for `llama-3.3-70b-versatile` (Enterprise-only on Groq per console.groq.com/docs/models). Fix 951b87b: default `openai/gpt-oss-120b` with `reasoning_effort: low`, `include_reasoning: false` (62/62; assess not due). User's `.env` still overrides with the old model.
+- L5 — Live Groq test PASSED after the user updated `.env`: 90 s `.m4a` (1.4 MB) → HTTP 200 in 1.27 s, Spanish transcript + one-sentence summary. Phase 1 closed.
