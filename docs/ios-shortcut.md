@@ -9,6 +9,9 @@ Action names are given as `English (Spanish iOS)`.
 2. Open the shortcut details (ⓘ / settings icon):
    - Enable **Show in Share Sheet (Mostrar en la hoja para compartir)**.
    - Share Sheet types: keep only **Files (Archivos)** and **Media (Contenido multimedia)**.
+   - Check that the shortcut now starts with the block
+     **Receive Files and Media from Share Sheet (Recibir Archivos y Contenido multimedia de Hoja para compartir)**.
+     Without it, the shortcut never appears in the share sheet.
 3. Add **Get Contents of URL (Obtener contenido de URL)**:
    - URL: `https://resumenes-whatsapp.onrender.com/summarize`
    - Expand the options (▸):
@@ -24,9 +27,12 @@ Optional: add **Copy to Clipboard (Copiar al portapapeles)** after step 4 to pas
 
 ## Use it from WhatsApp
 
-1. Long-press the voice note → **Forward (Reenviar)**.
-2. Tap the **share** icon (square with arrow, bottom right) → **Resumir audio**.
-3. The first run asks for permission to contact `resumenes-whatsapp.onrender.com` → **Allow (Permitir)**.
+1. Long-press the voice note → **Forward (Reenviar)**. This alone only lists WhatsApp chats.
+2. With the note selected, tap the **share** icon (square with an up arrow, bottom right; not the curved
+   forward arrow). The iOS share sheet opens.
+3. Scroll down the actions list to **Resumir audio**. If it is missing, tap **Edit Actions… (Editar acciones…)**
+   and enable it.
+4. The first run asks for permission to contact `resumenes-whatsapp.onrender.com` → **Allow (Permitir)**.
 
 ## Troubleshooting
 
