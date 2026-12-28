@@ -37,7 +37,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | `PORT` | no | `3000` | HTTP port. |
 | `MAX_UPLOAD_MB` | no | `25` | Maximum audio size in MB (Groq free tier accepts up to 25 MB per file). |
 | `TRANSCRIPTION_MODEL` | no | `whisper-large-v3-turbo` | Groq speech-to-text model. |
-| `SUMMARY_MODEL` | no | `llama-3.3-70b-versatile` | Groq chat model used for the summary. |
+| `SUMMARY_MODEL` | no | `openai/gpt-oss-120b` | Groq chat model used for the summary (`openai/gpt-oss-20b` is faster and cheaper). `llama-3.3-70b-versatile` is Enterprise-only and returns `model_not_found` on regular accounts. |
 
 The server refuses to start if a required variable is missing.
 

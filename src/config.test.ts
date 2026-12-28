@@ -11,7 +11,7 @@ describe("loadConfig", () => {
       port: 3000,
       maxUploadBytes: 25 * 1024 * 1024,
       transcriptionModel: "whisper-large-v3-turbo",
-      summaryModel: "llama-3.3-70b-versatile",
+      summaryModel: "openai/gpt-oss-120b",
     });
   });
 

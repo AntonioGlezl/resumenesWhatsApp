@@ -62,9 +62,14 @@ export function createGroqTranscriber(client: Groq, model: string): Transcriber 
 
 export function createGroqSummarizer(client: Groq, model: string): Summarizer {
   return async (transcript) => {
+    // gpt-oss models reason before answering: keep it short and out of the content.
+    const reasoning = model.startsWith("openai/gpt-oss")
+      ? { reasoning_effort: "low" as const, include_reasoning: false }
+      : {};
     const completion = await client.chat.completions.create({
       model,
       temperature: 0.2,
+      ...reasoning,
       messages: [
         { role: "system", content: SUMMARY_SYSTEM_PROMPT },
         { role: "user", content: `Summarize this voice note.\n\n<transcript>\n${transcript}\n</transcript>` },

@@ -77,6 +77,27 @@ describe("createGroqSummarizer", () => {
     expect(params.messages[1]!.content).toContain("<transcript>\nmañana reunión a las diez\n</transcript>");
   });
 
+  it("uses low reasoning effort and hides reasoning for gpt-oss models", async () => {
+    const { client, completionsCreate } = fakeClient({
+      completion: { choices: [{ message: { content: "Resumen." } }] },
+    });
+    await createGroqSummarizer(client, "openai/gpt-oss-120b")("hola");
+    const params = (completionsCreate.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(params.model).toBe("openai/gpt-oss-120b");
+    expect(params.reasoning_effort).toBe("low");
+    expect(params.include_reasoning).toBe(false);
+  });
+
+  it("sends no reasoning parameters to other models", async () => {
+    const { client, completionsCreate } = fakeClient({
+      completion: { choices: [{ message: { content: "Resumen." } }] },
+    });
+    await createGroqSummarizer(client, "llama-3.1-8b-instant")("hola");
+    const params = (completionsCreate.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(params).not.toHaveProperty("reasoning_effort");
+    expect(params).not.toHaveProperty("include_reasoning");
+  });
+
   it("throws when the model returns no content", async () => {
     const { client } = fakeClient({ completion: { choices: [{ message: { content: "  " } }] } });
     await expect(createGroqSummarizer(client, "m")("hola")).rejects.toThrow("Empty summary");

@@ -36,6 +36,6 @@ export function loadConfig(env: Env): Config {
     port: port(env),
     maxUploadBytes: Math.floor(positiveNumber(env, "MAX_UPLOAD_MB", 25) * 1024 * 1024),
     transcriptionModel: env.TRANSCRIPTION_MODEL?.trim() || "whisper-large-v3-turbo",
-    summaryModel: env.SUMMARY_MODEL?.trim() || "llama-3.3-70b-versatile",
+    summaryModel: env.SUMMARY_MODEL?.trim() || "openai/gpt-oss-120b",
   };
 }
